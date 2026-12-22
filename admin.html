@@ -106,6 +106,8 @@ textarea{min-height:84px;resize:vertical}
       <p class="hint">No Mercado Pago, abra Seu negócio → Configurações → Credenciais (ou mercadopago.com.br/developers/panel) e copie o <b>Access Token de produção</b> (começa com APP_USR-). Para testar sem cobrar, use o de teste (TEST-). Ele fica guardado no servidor e não aparece mais aqui.</p>
       <p id="mpSt" class="msg"></p>
       <div class="acts"><input id="mpTok" type="password" autocomplete="off" placeholder="Cole o Access Token do Mercado Pago" style="flex:1 1 280px"><button class="btn" id="mpBtn">Salvar token</button></div>
+      <div class="chk" style="margin-top:12px"><label><input type="checkbox" id="mpSand"> Modo teste: estou usando as credenciais da aba <b>Teste</b> (pagamentos não são cobrados)</label></div>
+      <p class="hint">Ao colar o token da aba <b>Produtivas</b>, desmarque esta opção para a loja cobrar de verdade.</p>
       <p class="hint" style="margin-top:10px">Com os dois tokens salvos, o botão do site vira “Continuar para o pagamento”: o cliente preenche o endereço e paga peça + frete juntos. Sem eles, vale o link de pagamento de cada peça.</p>
       <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
       <h2 style="font-size:24px">SuperFrete</h2>
@@ -255,7 +257,7 @@ $('addBtn').onclick=async()=>{const id='p'+Date.now().toString(36);
   const {data,error}=await sb.from('verbum_products').insert({id,ref:'Passagem',title:'Nova peça',price:189.9,status:'oculto',sort:(P.at(-1)?.sort||0)+1,image:'img/hero.jpg'}).select().single();
   if(error)return say($('bulkMsg'),error.message);P.push(data);renderP();const r=$('plist').lastElementChild;r.querySelector('details').open=true;r.scrollIntoView({behavior:'smooth'});};
 
-function renderS(){if(!S)return;$('s_cep').value=S.origin_cep;$('s_w').value=S.weight_g;$('s_h').value=S.height_cm;$('s_l').value=S.width_cm;$('s_c').value=S.length_cm;$('s_d').value=S.handling_days;$('s_free').value=S.free_shipping_above??'';$('s_ig').value=S.instagram||'';$('s_note').value=S.checkout_note||'';
+function renderS(){if(!S)return;$('mpSand').checked=!!S.mp_sandbox;$('s_cep').value=S.origin_cep;$('s_w').value=S.weight_g;$('s_h').value=S.height_cm;$('s_l').value=S.width_cm;$('s_c').value=S.length_cm;$('s_d').value=S.handling_days;$('s_free').value=S.free_shipping_above??'';$('s_ig').value=S.instagram||'';$('s_note').value=S.checkout_note||'';
   const on=(S.services||'').split(',');$('svc').innerHTML=SVC.map(([v,l])=>`<label><input type="checkbox" value="${v}"${on.includes(v)?' checked':''}>${l}</label>`).join('');}
 $('sSave').onclick=async()=>{const m=$('sMsg'),cep=$('s_cep').value.replace(/\D/g,'');if(cep.length!==8)return say(m,'CEP de origem precisa ter 8 números.');
   const svc=[...$('svc').querySelectorAll('input:checked')].map(i=>i.value).join(',');if(!svc)return say(m,'Escolha ao menos uma modalidade.');
@@ -275,6 +277,7 @@ function tokens(k){
 async function refreshTokens(){const {data}=await sb.rpc('verbum_tokens');tokens(data||{});}
 $('tokBtn').onclick=async()=>{const t=$('tok').value.trim(),m=$('tokSt');if(t.length<10)return say(m,'Cole o token completo.');
   const {error}=await sb.rpc('verbum_set_token',{t});$('tok').value='';error?say(m,'Erro: '+error.message):refreshTokens();};
+$('mpSand').onchange=async e=>{const {data,error}=await sb.from('verbum_settings').update({mp_sandbox:e.target.checked}).eq('id',1).select().single();if(error){e.target.checked=!e.target.checked;return say($('mpSt'),error.message);}S=data;refreshTokens();};
 $('mpBtn').onclick=async()=>{const t=$('mpTok').value.trim(),m=$('mpSt');if(!/^(APP_USR|TEST)-/.test(t))return say(m,'O Access Token começa com APP_USR- (ou TEST- para teste).');
   const {error}=await sb.rpc('verbum_set_mp',{t});$('mpTok').value='';error?say(m,'Erro: '+error.message):refreshTokens();};
 const OS=[['aguardando_pagamento','Aguardando pagamento'],['pendente','Pagamento pendente'],['pago','Pago: produzir e enviar'],['enviado','Enviado'],['entregue','Entregue'],['recusado','Pagamento recusado'],['cancelado','Cancelado']];
