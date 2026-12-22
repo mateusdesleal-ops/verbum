@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Área da loja — Verbum</title>
+<link rel="icon" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--linho:#E8DFD4;--linho2:#F6F1EA;--terra:#5B4636;--ink:#3B2C21;--line:#D3C3B0;--mut:#8A7058;--ok:#2F6B3F;--err:#A23B2A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--linho);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;color:var(--terra);margin:0;line-height:1.1}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0}
+.top h1{font-size:30px}
+.top a{color:var(--terra);font-size:14px}
+.card{background:var(--linho2);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:600;color:var(--terra);margin-bottom:4px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:16px Montserrat,sans-serif;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--terra);background:var(--terra);color:#fff;font:600 14px Montserrat,sans-serif;cursor:pointer;text-decoration:none}
+.btn.g{background:transparent;color:var(--terra)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #A07A55;outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.msg{font-size:14px;margin:10px 0 0}.msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--linho2);color:var(--terra);font:600 14px Montserrat,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--terra);color:#fff;border-color:var(--terra)}
+.p{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.p img{width:72px;height:90px;object-fit:cover;border-radius:36px 36px 8px 8px;background:#ddd}
+.p .t{font-weight:600}.p .s{font-size:13px;color:var(--mut)}
+.p .pr{font-weight:600;color:var(--terra);text-align:right}
+.p details{grid-column:1/-1}
+.p summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--terra);padding:4px 0}
+.p .ed{padding:12px 0 6px;display:grid;gap:12px}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.chk{display:flex;flex-wrap:wrap;gap:8px 18px}.chk label{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)}
+.chk input{width:20px;min-height:20px}
+.faqi{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Verbum · Área da loja</h1><a href="index.html">Ver a loja</a></div>
+
+  <section class="card" id="login" hidden>
+    <h2 style="font-size:26px;margin-bottom:14px">Entrar</h2>
+    <form id="loginF" class="row" style="align-items:end">
+      <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"></div>
+      <div><label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password"></div>
+      <div><button class="btn" type="submit">Entrar</button></div>
+    </form>
+    <div class="acts"><button class="btn g" id="firstBtn" type="button">Primeiro acesso: criar senha</button><button class="btn g" id="forgotBtn" type="button">Esqueci a senha</button></div>
+    <p class="msg" id="loginMsg"></p>
+    <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--terra);font-weight:600;font-size:14px">O link do e-mail abriu outro site?</summary>
+      <p class="hint">Copie o endereço do botão do e-mail (toque e segure, “Copiar link”) e cole aqui.</p>
+      <div class="acts"><input id="pasteLink" placeholder="Cole o link do e-mail" style="flex:1 1 260px"><button class="btn" id="pasteBtn" type="button">Continuar</button></div>
+    </details>
+  </section>
+
+  <section class="card" id="newpw" hidden>
+    <h2 style="font-size:26px;margin-bottom:14px">Crie a sua senha</h2>
+    <form id="newpwF" class="row" style="align-items:end">
+      <div><label for="pw2">Nova senha (mínimo 8 caracteres)</label><input id="pw2" type="password" autocomplete="new-password" minlength="8"></div>
+      <div><button class="btn" type="submit">Salvar senha</button></div>
+    </form>
+    <p class="msg" id="newpwMsg"></p>
+  </section>
+
+  <section class="card" id="noadmin" hidden><p>Esta conta não tem acesso à loja. Entre com <b id="adm"></b>. Se acabou de criar a senha, confirme o e-mail que enviamos.</p><button class="btn g" id="out1">Sair</button></section>
+
+  <main id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="tP">Peças</button>
+      <button role="tab" aria-selected="false" data-t="tF">Frete</button>
+      <button role="tab" aria-selected="false" data-t="tQ">Perguntas</button>
+      <button role="tab" aria-selected="false" data-t="tC">Configurações</button>
+      <button class="btn g" id="out2" style="margin-left:auto">Sair</button>
+    </div>
+
+    <section id="tP" class="card">
+      <div class="acts" style="margin:0 0 6px">
+        <label for="bulk" style="margin:0">Preço para todas as peças</label>
+        <input id="bulk" inputmode="decimal" placeholder="189,90" style="max-width:140px">
+        <button class="btn g" id="bulkBtn">Aplicar a todas</button>
+        <button class="btn g" id="addBtn" style="margin-left:auto">Nova peça</button>
+      </div>
+      <p class="msg" id="bulkMsg"></p>
+      <div id="plist"></div>
+    </section>
+
+    <section id="tF" class="card" hidden>
+      <h2 style="font-size:24px">SuperFrete</h2>
+      <p class="hint">Crie o token em SuperFrete → Integrações → Nova integração → Site próprio (API). O token fica guardado no servidor e não aparece mais aqui nem no site.</p>
+      <p id="tokSt" class="msg"></p>
+      <div class="acts"><input id="tok" type="password" autocomplete="off" placeholder="Cole o token da SuperFrete" style="flex:1 1 280px"><button class="btn" id="tokBtn">Salvar token</button></div>
+      <h2 style="font-size:24px;margin-top:26px">Testar cotação</h2>
+      <div class="acts"><input id="tcep" inputmode="numeric" placeholder="CEP de destino" style="max-width:200px"><button class="btn g" id="testBtn">Testar</button></div>
+      <pre id="testOut" style="white-space:pre-wrap;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px" hidden></pre>
+    </section>
+
+    <section id="tQ" class="card" hidden>
+      <div id="qlist"></div>
+      <div class="acts"><button class="btn g" id="qAdd">Adicionar pergunta</button><button class="btn" id="qSave">Salvar perguntas</button></div>
+      <p class="msg" id="qMsg"></p>
+    </section>
+
+    <section id="tC" class="card" hidden>
+      <h2 style="font-size:24px;margin-bottom:12px">Envio</h2>
+      <div class="row">
+        <div><label for="s_cep">CEP de origem</label><input id="s_cep" inputmode="numeric"></div>
+        <div><label for="s_w">Peso de uma peça embalada (g)</label><input id="s_w" type="number" min="1"></div>
+        <div><label for="s_h">Altura da caixa (cm)</label><input id="s_h" type="number" min="1" step="0.5"></div>
+        <div><label for="s_l">Largura da caixa (cm)</label><input id="s_l" type="number" min="1" step="0.5"></div>
+        <div><label for="s_c">Comprimento da caixa (cm)</label><input id="s_c" type="number" min="1" step="0.5"></div>
+        <div><label for="s_d">Dias de produção (somados ao prazo)</label><input id="s_d" type="number" min="0"></div>
+        <div><label for="s_free">Frete grátis acima de (R$, vazio = nunca)</label><input id="s_free" inputmode="decimal"></div>
+      </div>
+      <label style="margin-top:14px">Modalidades</label>
+      <div class="chk" id="svc"></div>
+      <h2 style="font-size:24px;margin:22px 0 12px">Loja</h2>
+      <div class="row">
+        <div><label for="s_ig">Instagram (sem @)</label><input id="s_ig"></div>
+      </div>
+      <div style="margin-top:12px"><label for="s_note">Aviso embaixo do botão Comprar</label><textarea id="s_note"></textarea></div>
+      <div class="acts"><button class="btn" id="sSave">Salvar configurações</button></div>
+      <p class="msg" id="sMsg"></p>
+    </section>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const C=window.VERBUM,$=id=>document.getElementById(id);
+const sb=window.supabase.createClient(C.url,C.key,{auth:{storageKey:'verbum-admin',flowType:'implicit',detectSessionInUrl:true}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isFinite(n)?n:null;};
+const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const imgSrc=u=>/^https:\/\//i.test(u||'')||/^img\/[\w.-]+$/.test(u||'')?u:'img/hero.jpg';
+const say=(el,t,ok)=>{el.textContent=t;el.className='msg '+(ok?'ok':'err');};
+const SVC=[['1','PAC'],['2','SEDEX'],['17','Mini Envios (até 300 g)'],['3','Jadlog'],['31','Loggi']];
+let P=[],S=null,recovering=false;
+$('em').value=C.admin; $('adm').textContent=C.admin;
+const show=v=>{for(const id of['login','newpw','noadmin','app'])$(id).hidden=id!==v;};
+
+sb.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY'){recovering=true;show('newpw');} });
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(recovering) return;
+  if(!session) return show('login');
+  const {data:isA}=await sb.rpc('verbum_is_admin');
+  if(!isA) return show('noadmin');
+  show('app'); loadAll();
+}
+$('loginF').onsubmit=async e=>{e.preventDefault();const m=$('loginMsg');say(m,'Entrando…',true);
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error) return say(m,/confirm/i.test(error.message)?'Confirme o seu e-mail antes de entrar (veja a caixa de entrada e o spam).':'E-mail ou senha incorretos.');
+  $('pw').value=''; boot();};
+$('firstBtn').onclick=async()=>{const m=$('loginMsg'),pw=$('pw').value;
+  if(pw.length<8) return say(m,'Digite no campo Senha a senha que você quer usar (mínimo 8 caracteres) e toque de novo.');
+  const {data,error}=await sb.auth.signUp({email:$('em').value.trim(),password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});
+  $('pw').value='';
+  if(error) return say(m,/registered|exists/i.test(error.message)?'Esta conta já existe. Use “Esqueci a senha” para definir uma nova.':'Não foi possível criar: '+error.message);
+  if(data.session) return boot();
+  say(m,'Pronto! Enviamos um e-mail de confirmação. Toque no botão do e-mail e depois volte aqui para entrar.',true);};
+$('forgotBtn').onclick=async()=>{const m=$('loginMsg');
+  const {error}=await sb.auth.resetPasswordForEmail($('em').value.trim(),{redirectTo:location.href.split('#')[0]});
+  error?say(m,'Não foi possível enviar: '+error.message):say(m,'Enviamos um link para o seu e-mail. Abra-o neste aparelho.',true);};
+$('pasteBtn').onclick=async()=>{const m=$('loginMsg');let u;try{u=new URL($('pasteLink').value.trim());}catch(e){return say(m,'Esse link não parece válido.');}
+  const th=u.searchParams.get('token')||u.searchParams.get('token_hash'),type=u.searchParams.get('type')||'recovery';
+  if(!th) return say(m,'Não encontrei o código no link.');
+  const {error}=await sb.auth.verifyOtp({token_hash:th,type});
+  if(error) return say(m,'Link expirado ou já usado. Peça um novo em “Esqueci a senha”.');
+  $('pasteLink').value='';
+  if(type==='recovery'){recovering=true;show('newpw');} else boot();};
+$('newpwF').onsubmit=async e=>{e.preventDefault();const m=$('newpwMsg');
+  const {error}=await sb.auth.updateUser({password:$('pw2').value});$('pw2').value='';
+  if(error) return say(m,'Não foi possível salvar: '+error.message);
+  recovering=false;history.replaceState(null,'',location.pathname);boot();};
+for(const b of[$('out1'),$('out2')]) b.onclick=async()=>{await sb.auth.signOut();show('login');};
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;
+  for(const x of document.querySelectorAll('[role=tab]')){x.setAttribute('aria-selected',x===b);$(x.dataset.t).hidden=x!==b;}});
+
+async function loadAll(){
+  const [p,s,t]=await Promise.all([sb.from('verbum_products').select('*').order('sort'),sb.from('verbum_settings').select('*').eq('id',1).single(),sb.rpc('verbum_has_token')]);
+  P=p.data||[]; S=s.data; renderP(); renderS(); renderQ(S?.faq||[]);
+  say($('tokSt'),t.data?'Token salvo. O cálculo de frete está ativo no site.':'Nenhum token salvo: o site mostra que o frete ainda não está ativo.',!!t.data);
+}
+const ST=[['disponivel','Pronta entrega'],['encomenda','Sob encomenda'],['em_breve','Em breve (sem compra)'],['oculto','Oculta do site']];
+function renderP(){
+  $('plist').innerHTML=P.map(p=>`<div class="p" data-id="${esc(p.id)}">
+    <img src="${esc(imgSrc(p.image))}" alt="">
+    <div><div class="t">${esc(p.title)}</div><div class="s">${esc(p.ref)} · ${esc((ST.find(s=>s[0]===p.status)||[,''])[1])}${p.payment_url?'':' · sem link de pagamento'}</div></div>
+    <div class="pr">${esc(brl(p.price))}</div>
+    <details><summary>Editar</summary><div class="ed">
+      <div class="row"><div><label>Título</label><input name="title" value="${esc(p.title)}"></div><div><label>Passagem</label><input name="ref" value="${esc(p.ref)}"></div></div>
+      <div><label>Frase</label><input name="phrase" value="${esc(p.phrase)}"></div>
+      <div><label>Descrição</label><textarea name="description">${esc(p.description)}</textarea></div>
+      <div class="row"><div><label>Preço (R$)</label><input name="price" inputmode="decimal" value="${esc(Number(p.price).toFixed(2).replace('.',','))}"></div>
+        <div><label>Situação</label><select name="status">${ST.map(([v,l])=>`<option value="${v}"${v===p.status?' selected':''}>${l}</option>`).join('')}</select></div>
+        <div><label>Ordem</label><input name="sort" type="number" value="${esc(p.sort)}"></div></div>
+      <div><label>Link de pagamento (Mercado Pago, PagSeguro…)</label><input name="payment_url" type="url" placeholder="https://" value="${esc(p.payment_url)}"><p class="hint">Sem link, o botão vira “Pedir pelo Instagram”.</p></div>
+      <div><label>Trocar foto</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      <div class="acts"><button class="btn" data-a="save">Salvar peça</button><button class="btn g" data-a="del">Excluir peça</button><span class="msg"></span></div>
+    </div></details></div>`).join('');
+}
+async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.86));}
+$('plist').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const row=b.closest('.p'),id=row.dataset.id,m=row.querySelector('.ed .msg'),f=n=>row.querySelector(`[name=${n}]`);
+  if(b.dataset.a==='del'){
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toque de novo para excluir';return;}
+    const {error}=await sb.from('verbum_products').delete().eq('id',id);if(error)return say(m,error.message);P=P.filter(x=>x.id!==id);return renderP();}
+  const price=num(f('price').value),pay=f('payment_url').value.trim();
+  if(price===null||price<0) return say(m,'Preço inválido.');
+  if(pay&&!/^https:\/\//i.test(pay)) return say(m,'O link precisa começar com https://');
+  b.disabled=true;say(m,'Salvando…',true);
+  const up={title:f('title').value.trim(),ref:f('ref').value.trim(),phrase:f('phrase').value.trim(),description:f('description').value.trim(),price,status:f('status').value,sort:parseInt(f('sort').value)||0,payment_url:pay||null};
+  const file=f('photo').files[0];
+  if(file){const blob=await shrink(file),path=`produtos/${id}-${Date.now()}.jpg`;
+    const {error}=await sb.storage.from(C.storage).upload(path,blob,{contentType:'image/jpeg'});
+    if(error){b.disabled=false;return say(m,'Erro ao enviar a foto: '+error.message);}
+    up.image=sb.storage.from(C.storage).getPublicUrl(path).data.publicUrl;}
+  const {data,error}=await sb.from('verbum_products').update(up).eq('id',id).select().single();
+  b.disabled=false;
+  if(error) return say(m,'Erro: '+error.message);
+  Object.assign(P.find(x=>x.id===id),data);P.sort((a,c)=>a.sort-c.sort);renderP();
+  const r=document.querySelector(`.p[data-id="${CSS.escape(id)}"]`);r.querySelector('.s').insertAdjacentHTML('beforeend',' · <b style="color:var(--ok)">salvo</b>');});
+$('bulkBtn').onclick=async()=>{const v=num($('bulk').value),m=$('bulkMsg');if(v===null||v<0)return say(m,'Digite um preço válido.');
+  if($('bulkBtn').dataset.c!=='1'){$('bulkBtn').dataset.c='1';$('bulkBtn').textContent=`Confirmar ${brl(v)} em ${P.length} peças`;return;}
+  $('bulkBtn').dataset.c='';$('bulkBtn').textContent='Aplicar a todas';
+  const {error}=await sb.from('verbum_products').update({price:v}).in('id',P.map(p=>p.id));if(error)return say(m,error.message);
+  P.forEach(p=>p.price=v);renderP();say(m,'Preço atualizado em todas as peças.',true);};
+$('addBtn').onclick=async()=>{const id='p'+Date.now().toString(36);
+  const {data,error}=await sb.from('verbum_products').insert({id,ref:'Passagem',title:'Nova peça',price:189.9,status:'oculto',sort:(P.at(-1)?.sort||0)+1,image:'img/hero.jpg'}).select().single();
+  if(error)return say($('bulkMsg'),error.message);P.push(data);renderP();const r=$('plist').lastElementChild;r.querySelector('details').open=true;r.scrollIntoView({behavior:'smooth'});};
+
+function renderS(){if(!S)return;$('s_cep').value=S.origin_cep;$('s_w').value=S.weight_g;$('s_h').value=S.height_cm;$('s_l').value=S.width_cm;$('s_c').value=S.length_cm;$('s_d').value=S.handling_days;$('s_free').value=S.free_shipping_above??'';$('s_ig').value=S.instagram||'';$('s_note').value=S.checkout_note||'';
+  const on=(S.services||'').split(',');$('svc').innerHTML=SVC.map(([v,l])=>`<label><input type="checkbox" value="${v}"${on.includes(v)?' checked':''}>${l}</label>`).join('');}
+$('sSave').onclick=async()=>{const m=$('sMsg'),cep=$('s_cep').value.replace(/\D/g,'');if(cep.length!==8)return say(m,'CEP de origem precisa ter 8 números.');
+  const svc=[...$('svc').querySelectorAll('input:checked')].map(i=>i.value).join(',');if(!svc)return say(m,'Escolha ao menos uma modalidade.');
+  const free=$('s_free').value.trim()?num($('s_free').value):null;
+  const up={origin_cep:cep,weight_g:parseInt($('s_w').value)||150,height_cm:num($('s_h').value)||20,width_cm:num($('s_l').value)||15,length_cm:num($('s_c').value)||15,handling_days:parseInt($('s_d').value)||0,free_shipping_above:free,services:svc,instagram:$('s_ig').value.replace(/^@/,'').trim(),checkout_note:$('s_note').value.trim()};
+  const {data,error}=await sb.from('verbum_settings').update(up).eq('id',1).select().single();if(error)return say(m,error.message);S=data;say(m,'Configurações salvas.',true);};
+
+function renderQ(list){$('qlist').innerHTML=list.map((f,i)=>`<div class="faqi"><label>Pergunta ${i+1}</label><input data-k="q" value="${esc(f.q)}"><textarea data-k="a">${esc(f.a)}</textarea><div><button class="btn g" data-rm="${i}">Remover</button></div></div>`).join('');}
+const readQ=()=>[...$('qlist').querySelectorAll('.faqi')].map(d=>({q:d.querySelector('[data-k=q]').value.trim(),a:d.querySelector('[data-k=a]').value.trim()}));
+$('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const l=readQ();l.splice(+b.dataset.rm,1);renderQ(l);});
+$('qAdd').onclick=()=>{const l=readQ();l.push({q:'',a:''});renderQ(l);};
+$('qSave').onclick=async()=>{const l=readQ().filter(f=>f.q&&f.a);const {error}=await sb.from('verbum_settings').update({faq:l}).eq('id',1);error?say($('qMsg'),error.message):(renderQ(l),say($('qMsg'),'Perguntas salvas.',true));};
+
+$('tokBtn').onclick=async()=>{const t=$('tok').value.trim(),m=$('tokSt');if(t.length<10)return say(m,'Cole o token completo.');
+  const {error}=await sb.rpc('verbum_set_token',{t});$('tok').value='';error?say(m,'Erro: '+error.message):say(m,'Token salvo. O cálculo de frete está ativo no site.',true);};
+$('testBtn').onclick=async()=>{const o=$('testOut');o.hidden=false;o.textContent='Consultando…';
+  const r=await fetch(C.url+'/functions/v1/verbum-frete',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},body:JSON.stringify({cep:$('tcep').value,qty:1,debug:true})});
+  const d=await r.json().catch(()=>({}));o.textContent=d.options?d.options.map(x=>`${x.name}: ${brl(x.price)} · ${x.days_min}-${x.days_max} dias úteis`).join('\n'):(d.error||'Erro')+(d.detail?'\n\n'+JSON.stringify(d.detail,null,2):'');};
+
+boot();
+}
+</script>
+</body>
+</html>
