@@ -78,7 +78,8 @@ textarea{min-height:84px;resize:vertical}
   <main id="app" hidden>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-t="tP">Peças</button>
-      <button role="tab" aria-selected="false" data-t="tF">Frete</button>
+      <button role="tab" aria-selected="false" data-t="tO">Pedidos</button>
+      <button role="tab" aria-selected="false" data-t="tF">Pagamento e frete</button>
       <button role="tab" aria-selected="false" data-t="tQ">Perguntas</button>
       <button role="tab" aria-selected="false" data-t="tC">Configurações</button>
       <button class="btn g" id="out2" style="margin-left:auto">Sair</button>
@@ -95,7 +96,18 @@ textarea{min-height:84px;resize:vertical}
       <div id="plist"></div>
     </section>
 
+    <section id="tO" class="card" hidden>
+      <div class="acts" style="margin:0 0 8px"><label for="oF" style="margin:0">Mostrar</label><select id="oF" style="max-width:240px"><option value="ativos">Pagos e a enviar</option><option value="todos">Todos</option></select><button class="btn g" id="oR">Atualizar</button></div>
+      <div id="olist"><p class="hint">Nenhum pedido ainda.</p></div>
+    </section>
+
     <section id="tF" class="card" hidden>
+      <h2 style="font-size:24px">Mercado Pago</h2>
+      <p class="hint">No Mercado Pago, abra Seu negócio → Configurações → Credenciais (ou mercadopago.com.br/developers/panel) e copie o <b>Access Token de produção</b> (começa com APP_USR-). Para testar sem cobrar, use o de teste (TEST-). Ele fica guardado no servidor e não aparece mais aqui.</p>
+      <p id="mpSt" class="msg"></p>
+      <div class="acts"><input id="mpTok" type="password" autocomplete="off" placeholder="Cole o Access Token do Mercado Pago" style="flex:1 1 280px"><button class="btn" id="mpBtn">Salvar token</button></div>
+      <p class="hint" style="margin-top:10px">Com os dois tokens salvos, o botão do site vira “Continuar para o pagamento”: o cliente preenche o endereço e paga peça + frete juntos. Sem eles, vale o link de pagamento de cada peça.</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
       <h2 style="font-size:24px">SuperFrete</h2>
       <p class="hint">Crie o token em SuperFrete → Integrações → Nova integração → Site próprio (API). O token fica guardado no servidor e não aparece mais aqui nem no site.</p>
       <p id="tokSt" class="msg"></p>
@@ -191,9 +203,9 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
   for(const x of document.querySelectorAll('[role=tab]')){x.setAttribute('aria-selected',x===b);$(x.dataset.t).hidden=x!==b;}});
 
 async function loadAll(){
-  const [p,s,t]=await Promise.all([sb.from('verbum_products').select('*').order('sort'),sb.from('verbum_settings').select('*').eq('id',1).single(),sb.rpc('verbum_has_token')]);
+  const [p,s,t]=await Promise.all([sb.from('verbum_products').select('*').order('sort'),sb.from('verbum_settings').select('*').eq('id',1).single(),sb.rpc('verbum_tokens')]);
   P=p.data||[]; S=s.data; renderP(); renderS(); renderQ(S?.faq||[]);
-  say($('tokSt'),t.data?'Token salvo. O cálculo de frete está ativo no site.':'Nenhum token salvo: o site mostra que o frete ainda não está ativo.',!!t.data);
+  const k=t.data||{}; tokens(k); loadOrders();
 }
 const ST=[['disponivel','Pronta entrega'],['encomenda','Sob encomenda'],['em_breve','Em breve (sem compra)'],['oculto','Oculta do site']];
 function renderP(){
@@ -257,8 +269,31 @@ $('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if
 $('qAdd').onclick=()=>{const l=readQ();l.push({q:'',a:''});renderQ(l);};
 $('qSave').onclick=async()=>{const l=readQ().filter(f=>f.q&&f.a);const {error}=await sb.from('verbum_settings').update({faq:l}).eq('id',1);error?say($('qMsg'),error.message):(renderQ(l),say($('qMsg'),'Perguntas salvas.',true));};
 
+function tokens(k){
+  say($('tokSt'),k.superfrete?'Token da SuperFrete salvo: o cálculo de frete está ativo no site.':'Nenhum token da SuperFrete salvo: o site avisa que o frete ainda não está ativo.',!!k.superfrete);
+  say($('mpSt'),k.mp?(k.mp_test?'Token de TESTE do Mercado Pago salvo: os pagamentos não são cobrados de verdade.':'Token do Mercado Pago salvo: pagamento online ativo.'):'Nenhum token do Mercado Pago salvo.',!!k.mp&&!k.mp_test);}
+async function refreshTokens(){const {data}=await sb.rpc('verbum_tokens');tokens(data||{});}
 $('tokBtn').onclick=async()=>{const t=$('tok').value.trim(),m=$('tokSt');if(t.length<10)return say(m,'Cole o token completo.');
-  const {error}=await sb.rpc('verbum_set_token',{t});$('tok').value='';error?say(m,'Erro: '+error.message):say(m,'Token salvo. O cálculo de frete está ativo no site.',true);};
+  const {error}=await sb.rpc('verbum_set_token',{t});$('tok').value='';error?say(m,'Erro: '+error.message):refreshTokens();};
+$('mpBtn').onclick=async()=>{const t=$('mpTok').value.trim(),m=$('mpSt');if(!/^(APP_USR|TEST)-/.test(t))return say(m,'O Access Token começa com APP_USR- (ou TEST- para teste).');
+  const {error}=await sb.rpc('verbum_set_mp',{t});$('mpTok').value='';error?say(m,'Erro: '+error.message):refreshTokens();};
+const OS=[['aguardando_pagamento','Aguardando pagamento'],['pendente','Pagamento pendente'],['pago','Pago: produzir e enviar'],['enviado','Enviado'],['entregue','Entregue'],['recusado','Pagamento recusado'],['cancelado','Cancelado']];
+let O=[];
+async function loadOrders(){let q=sb.from('verbum_orders').select('*').order('created_at',{ascending:false}).limit(200);
+  if($('oF').value==='ativos')q=q.in('status',['pago','pendente','enviado']);
+  const {data,error}=await q;if(error){$('olist').innerHTML='<p class="msg err">'+esc(error.message)+'</p>';return;}
+  O=data||[];const n=O.filter(o=>o.status==='pago').length;document.querySelector('[data-t=tO]').textContent=n?`Pedidos (${n})`:'Pedidos';
+  $('olist').innerHTML=O.length?O.map(o=>`<div class="faqi" data-id="${esc(o.id)}">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(o.customer_name)}</b><span class="s">${esc(new Date(o.created_at).toLocaleString('pt-BR'))}</span></div>
+    <div>${esc(o.product_title)} × ${esc(o.qty)} · Frete ${esc(o.shipping_name)} (${esc(brl(o.shipping_price))}, ${esc(o.shipping_days||'')} dias úteis) · <b>Total ${esc(brl(o.total))}</b></div>
+    <div class="hint">WhatsApp ${esc(o.customer_phone)}${o.customer_email?' · '+esc(o.customer_email):''}<br>${esc(o.address)} · CEP ${esc(o.cep)}${o.notes?'<br><b>'+esc(o.notes)+'</b>':''}</div>
+    <div class="row"><div><label>Situação</label><select data-k="status">${OS.map(([v,l])=>`<option value="${v}"${v===o.status?' selected':''}>${l}</option>`).join('')}</select></div>
+      <div><label>Código de rastreio</label><input data-k="tracking_code" value="${esc(o.tracking_code)}"></div>
+      <div style="align-self:end"><button class="btn g" data-save>Salvar</button> <span class="msg"></span></div></div></div>`).join(''):'<p class="hint">Nenhum pedido aqui ainda.</p>';}
+$('oF').onchange=loadOrders;$('oR').onclick=loadOrders;
+$('olist').addEventListener('click',async e=>{const b=e.target.closest('[data-save]');if(!b)return;const d=b.closest('[data-id]'),m=d.querySelector('.msg');
+  const {error}=await sb.from('verbum_orders').update({status:d.querySelector('[data-k=status]').value,tracking_code:d.querySelector('[data-k=tracking_code]').value.trim()||null}).eq('id',d.dataset.id);
+  error?say(m,error.message):say(m,'Salvo',true);});
 $('testBtn').onclick=async()=>{const o=$('testOut');o.hidden=false;o.textContent='Consultando…';
   const r=await fetch(C.url+'/functions/v1/verbum-frete',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},body:JSON.stringify({cep:$('tcep').value,qty:1,debug:true})});
   const d=await r.json().catch(()=>({}));o.textContent=d.options?d.options.map(x=>`${x.name}: ${brl(x.price)} · ${x.days_min}-${x.days_max} dias úteis`).join('\n'):(d.error||'Erro')+(d.detail?'\n\n'+JSON.stringify(d.detail,null,2):'');};
