@@ -39,7 +39,9 @@ header.s{border-color:var(--line)}
 .nav nav{display:flex;gap:26px;font-size:14px;font-weight:500}
 .nav nav a{text-decoration:none;color:var(--terra)}
 @media(max-width:720px){.nav nav a:not(.cta){display:none}}
-.nav .cta{padding:8px 16px;border:1px solid var(--terra);border-radius:999px}
+.cartb{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--terra);border-radius:999px;background:transparent;color:var(--terra);font:600 14px var(--sans);cursor:pointer}
+.cartb b{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--terra);color:var(--linho2);font:600 12px/22px var(--sans);text-align:center}
+@media(max-width:720px){.cartb span{display:none}.cartb{padding:0 12px}}
 </style>
 <header id="top">
   <div class="wrap nav">
@@ -47,7 +49,7 @@ header.s{border-color:var(--line)}
       <svg viewBox="0 0 60 48" fill="none" stroke="#5B4636" stroke-width="2"><path d="M6 46V30a24 24 0 0 1 48 0v16"/><path d="M30 14c1 8 3 10 9 11-6 1-8 3-9 11-1-8-3-10-9-11 6-1 8-3 9-11z" fill="#5B4636" stroke="none"/></svg>
       <b>VERBUM</b>
     </a>
-    <nav><a href="#colecao">Coleção</a><a href="#sobre">A Verbum</a><a href="#duvidas">Dúvidas</a><a class="cta" href="#colecao">Comprar</a></nav>
+    <nav><a href="#colecao">Coleção</a><a href="#sobre">A Verbum</a><a href="#duvidas">Dúvidas</a><button class="cartb" id="cartBtn" aria-label="Abrir carrinho"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.3 11.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Carrinho</span><b id="cartN" hidden>0</b></button></nav>
   </div>
 </header>
 
@@ -209,13 +211,37 @@ dialog::backdrop{background:#2a1d13a6}
 .co label{font-size:13px;font-weight:600;color:var(--terra)}
 .co input{width:100%;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font:16px var(--sans);background:#fff;color:var(--ink)}
 .co .sum{padding:12px 14px;border-radius:12px;background:var(--linho);border:1px solid var(--line);font-size:14px}
-.co .sum b{float:right}
+
 .co .err{color:#A23B2A;font-size:14px;margin:0}
 .back{all:unset;cursor:pointer;color:var(--terra);font-weight:600;font-size:14px;text-decoration:underline}
 .banner{background:#2F5D3A;color:#fff;padding:16px 0}.banner.p{background:#7A5A2E}.banner.e{background:#8A3426}
 .banner .wrap{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .banner button{all:unset;cursor:pointer;font-size:22px;padding:0 6px}
 .ck{font-size:13px;color:#8A7058;margin:10px 0 0}
+.qrow{display:flex;align-items:center;gap:14px;margin:20px 0 14px;flex-wrap:wrap}
+.qrow label{font-weight:600;font-size:14px;color:var(--terra)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff}
+.step button{all:unset;cursor:pointer;width:42px;height:42px;text-align:center;font:600 20px/42px var(--sans);color:var(--terra)}
+.step button:focus-visible{outline:3px solid #A07A55;border-radius:50%}
+.step output{min-width:28px;text-align:center;font-weight:600}
+.acts2{display:grid;gap:10px}
+.added{font-size:14px;color:#2F5D3A;margin:8px 0 0}
+#cart{width:min(560px,calc(100% - 24px));margin-right:12px}
+#cart .in{padding:30px 26px 26px;max-height:calc(100dvh - 24px);overflow:auto}
+#cart h3{font-size:34px;margin-bottom:6px}
+.cl{list-style:none;margin:14px 0;padding:0}
+.cl li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cl img{width:64px;height:80px;object-fit:cover;border-radius:32px 32px 8px 8px}
+.cl .t{font:600 19px/1.15 var(--serif);color:var(--terra)}
+.cl .r{font-size:12px;color:#8A7058}
+.cl .rm{all:unset;cursor:pointer;font-size:13px;color:#8A7058;text-decoration:underline;margin-top:4px;display:inline-block}
+.cl .p{text-align:right;font-weight:600;color:var(--terra);display:grid;gap:6px;justify-items:end}
+.cl .step button{width:34px;height:34px;line-height:34px;font-size:17px}
+.sub{display:flex;justify-content:space-between;font-weight:600;color:var(--terra);padding:12px 0;border-top:1px solid var(--line)}
+.cempty{padding:30px 0;color:var(--terra2)}
+#cart.co-on .cl,#cart.co-on .sub{display:none}
+.co .sum div{display:flex;justify-content:space-between;gap:12px}
+@media(max-width:760px){dialog#cart{overflow:hidden}}
 @media(max-width:760px){dialog{overflow:auto}.pd{grid-template-columns:1fr}.pd .ph img{aspect-ratio:1;max-height:46vh}.pd .in{padding:24px 20px;max-height:none;overflow:visible}}
 </style>
 <dialog id="dlg" aria-labelledby="pTitle">
@@ -229,20 +255,36 @@ dialog::backdrop{background:#2a1d13a6}
       <p id="pDesc"></p>
       <div class="price" id="pPrice"></div>
       <div class="stt" id="pStatus"></div>
+      <div id="buyArea">
+        <div class="qrow"><label id="qL">Quantidade</label><div class="step" role="group" aria-labelledby="qL"><button type="button" id="qMinus" aria-label="Diminuir">−</button><output id="qty">1</output><button type="button" id="qPlus" aria-label="Aumentar">+</button></div></div>
+        <div class="acts2"><button class="btn buy" id="addBtn" type="button">Adicionar ao carrinho</button><button class="btn ghost buy" id="nowBtn" type="button">Comprar agora</button></div>
+        <p class="added" id="added" hidden></p>
+      </div>
+      <a class="btn buy" id="soonBtn" href="#" rel="noopener" hidden>Quero ser avisado</a>
+      <p class="ck">O frete é calculado no carrinho, para todas as peças juntas.</p>
+    </div>
+  </div>
+</dialog>
+<dialog id="cart" aria-labelledby="cartT">
+  <button class="close" id="cartClose" aria-label="Fechar carrinho">×</button>
+  <div class="in">
+    <h3 id="cartT">Seu carrinho</h3>
+    <div id="cartBody">
+      <ul class="cl" id="cartList"></ul>
+      <div class="sub"><span>Peças (<span id="cartU">0</span>)</span><span id="cartSub"></span></div>
       <form class="fr" id="frForm" novalidate>
-        <label for="cep">Calcular frete e prazo</label>
+        <label for="cep">Frete e prazo</label>
         <div class="row">
           <input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9">
-          <select id="qty" aria-label="Quantidade"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
           <button class="btn" type="submit" id="frBtn">Calcular</button>
         </div>
         <ul id="frList"></ul>
         <p class="msg" id="frMsg" hidden></p>
       </form>
-      <div class="tot" id="tot" hidden><span>Total estimado</span><span id="totV"></span></div>
+      <div class="tot" id="tot" hidden><span>Total</span><span id="totV"></span></div>
       <div id="step1">
-      <a class="btn buy" id="buyBtn" href="#" rel="noopener">Comprar</a>
-      <p class="ck" id="ckNote"></p>
+        <button class="btn buy" id="buyBtn" type="button" aria-disabled="true">Escolha o frete para continuar</button>
+        <p class="ck" id="ckNote"></p>
       </div>
       <form class="co" id="coForm" hidden novalidate>
         <button type="button" class="back" id="coBack">← Voltar</button>
@@ -259,9 +301,10 @@ dialog::backdrop{background:#2a1d13a6}
           <div><label for="c_uf">UF</label><input id="c_uf" maxlength="2" autocomplete="address-level1" required></div></div>
         <p class="err" id="coErr" hidden></p>
         <button class="btn buy" type="submit" id="coBtn">Pagar com Mercado Pago</button>
-        <p class="ck">Você paga peça e frete juntos, por Pix, cartão ou boleto, no ambiente seguro do Mercado Pago.</p>
+        <p class="ck">Você paga peças e frete juntos, por Pix, cartão ou boleto, no ambiente seguro do Mercado Pago.</p>
       </form>
     </div>
+    <p class="cempty" id="cartEmpty" hidden>Seu carrinho está vazio. Escolha uma passagem na coleção.</p>
   </div>
 </dialog>
 
@@ -276,7 +319,7 @@ const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
 const imgSrc=u=>/^https:\/\//i.test(u||'')?u:(/^img\/[\w.-]+$/.test(u||'')?u:'img/hero.jpg');
 const STATUS={disponivel:'Pronta entrega',encomenda:'Produzida sob encomenda',em_breve:'Em breve'};
 const AT=['Gênesis','Êxodo','Josué','1 Samuel','Salmo','Daniel','Jonas'], MARIA=['lc1','lc2p','lc219','lc222','jo19','ap12'];
-let sb=null, checkoutOn=false, products=[], settings={instagram:'Cria.Mente3d',faq:[]}, filter='all', cur=null, chosen=null;
+let sb=null, checkoutOn=false, products=[], settings={instagram:'Cria.Mente3d',faq:[]}, filter='all', cur=null, chosen=null, qn=1, cart=[];
 $('yr').textContent=new Date().getFullYear();
 addEventListener('scroll',()=>document.querySelector('header').classList.toggle('s',scrollY>10),{passive:true});
 try{ sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false,storageKey:'verbum-loja'}}); }catch(e){}
@@ -299,40 +342,63 @@ $('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)op
 function faq(){ $('faqList').innerHTML=(settings.faq||[]).map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join(''); }
 function ig(){ const h=(settings.instagram||'Cria.Mente3d').replace(/^@/,''); for(const a of [$('igLink'),$('igFoot')]){a.href='https://instagram.com/'+encodeURIComponent(h);a.textContent='@'+h;} return h; }
 
+// ---------- peça ----------
 function openP(id){
-  cur=products.find(p=>p.id===id); if(!cur)return; chosen=null;
+  cur=products.find(p=>p.id===id); if(!cur)return; qn=1; $('qty').value=1; $('added').hidden=true;
   $('pImg').src=imgSrc(cur.image); $('pImg').alt='Escultura '+cur.title;
   $('pRef').textContent=cur.ref; $('pTitle').textContent=cur.title; $('pPhrase').textContent=cur.phrase||''; $('pDesc').textContent=cur.description||'';
   $('pPrice').textContent=cur.status==='em_breve'?'Em breve':brl(cur.price); $('pStatus').textContent=STATUS[cur.status]||'';
-  $('frList').innerHTML=''; $('frMsg').hidden=true; $('tot').hidden=true;
-  const pay=safeUrl(cur.payment_url), h=ig(), b=$('buyBtn');
-  $('step1').hidden=false; $('coForm').hidden=true; $('frForm').hidden=false; b.removeAttribute('aria-disabled');
-  if(checkoutOn&&cur.status!=='em_breve'){ b.textContent='Escolha o frete para continuar'; b.href='#'; b.setAttribute('aria-disabled','true'); $('ckNote').textContent='Pagamento de peça e frete juntos pelo Mercado Pago.'; }
-  else if(cur.status==='em_breve'){ b.textContent='Quero ser avisado'; b.href='https://ig.me/m/'+encodeURIComponent(h); }
-  else if(pay){ b.textContent='Comprar'; b.href=pay; }
-  else { b.textContent='Pedir pelo Instagram'; b.href='https://ig.me/m/'+encodeURIComponent(h); }
-  if(!checkoutOn) $('ckNote').textContent=pay&&cur.status!=='em_breve'?(settings.checkout_note||''):'Chame a gente no Instagram e informe a peça e o seu CEP.';
-  try{ $('cep').value=localStorage.getItem('verbum-cep')||''; }catch(e){}
+  const soon=cur.status==='em_breve'; $('buyArea').hidden=soon; $('soonBtn').hidden=!soon; $('soonBtn').href='https://ig.me/m/'+encodeURIComponent(ig());
   $('dlg').showModal(); history.replaceState(null,'','#'+cur.id);
 }
 $('closeBtn').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close();});
 $('dlg').addEventListener('close',()=>history.replaceState(null,'',location.pathname));
+$('qMinus').onclick=()=>{qn=Math.max(1,qn-1);$('qty').value=qn;};
+$('qPlus').onclick=()=>{qn=Math.min(10,qn+1);$('qty').value=qn;};
+$('addBtn').onclick=()=>{ add(cur.id,qn); $('added').textContent=`Adicionado ao carrinho (${qn}). Continue escolhendo ou abra o carrinho para finalizar.`; $('added').hidden=false; };
+$('nowBtn').onclick=()=>{ add(cur.id,qn); $('dlg').close(); openCart(); };
+
+// ---------- carrinho ----------
+const MAXU=30;
+function saveCart(){ try{localStorage.setItem('verbum-carrinho',JSON.stringify(cart));}catch(e){} badge(); }
+function loadCart(){ try{ cart=(JSON.parse(localStorage.getItem('verbum-carrinho')||'[]')||[]).filter(i=>i&&typeof i.id==='string'&&i.qty>0); }catch(e){ cart=[]; } }
+const units=()=>cart.reduce((a,i)=>a+i.qty,0);
+const lines=()=>cart.map(i=>({...i,p:products.find(p=>p.id===i.id)})).filter(l=>l.p&&l.p.status!=='em_breve'&&l.p.status!=='oculto');
+const subtotal=()=>lines().reduce((a,l)=>a+l.p.price*l.qty,0);
+function badge(){ const n=units(); $('cartN').textContent=n; $('cartN').hidden=!n; $('cartBtn').setAttribute('aria-label',n?`Abrir carrinho, ${n} ${n>1?'peças':'peça'}`:'Abrir carrinho'); }
+function add(id,q){ const it=cart.find(i=>i.id===id), room=MAXU-units(); q=Math.min(q,room); if(q<=0)return; it?it.qty+=q:cart.push({id,qty:q}); saveCart(); resetFrete(); }
+function setQty(id,q){ const it=cart.find(i=>i.id===id); if(!it)return; if(q<=0) cart=cart.filter(i=>i.id!==id); else it.qty=Math.min(q,it.qty+MAXU-units()); saveCart(); resetFrete(); drawCart(); }
+function resetFrete(){ chosen=null; window._fr=null; if($('frList')) $('frList').innerHTML=''; if($('frMsg')) $('frMsg').hidden=true; total(); }
+function drawCart(){
+  cart=cart.filter(i=>products.some(p=>p.id===i.id&&p.status!=='em_breve'&&p.status!=='oculto')); saveCart();
+  const L=lines(), empty=!L.length; $('cartBody').hidden=empty; $('cartEmpty').hidden=!empty;
+  $('cartList').innerHTML=L.map(l=>`<li data-id="${esc(l.id)}"><img src="${esc(imgSrc(l.p.image))}" alt=""><div><div class="t">${esc(l.p.title)}</div><div class="r">${esc(l.p.ref)} · ${esc(brl(l.p.price))}</div><button class="rm" data-rm>Remover</button></div><div class="p">${esc(brl(l.p.price*l.qty))}<div class="step" role="group" aria-label="Quantidade de ${esc(l.p.title)}"><button data-d="-1" aria-label="Diminuir">−</button><output>${l.qty}</output><button data-d="1" aria-label="Aumentar">+</button></div></div></li>`).join('');
+  $('cartU').textContent=units(); $('cartSub').textContent=brl(subtotal()); total();
+}
+$('cartList').addEventListener('click',e=>{ const li=e.target.closest('li'); if(!li)return; const it=cart.find(i=>i.id===li.dataset.id); if(!it)return;
+  if(e.target.closest('[data-rm]')) setQty(it.id,0); else { const b=e.target.closest('[data-d]'); if(b) setQty(it.id,it.qty+ +b.dataset.d); }
+  if($('cep').value.replace(/\D/g,'').length===8&&units()) $('frForm').requestSubmit(); });
+function openCart(){ $('cart').classList.remove('co-on'); $('coForm').hidden=true; $('step1').hidden=false; $('frForm').hidden=false; try{ if(!$('cep').value) $('cep').value=localStorage.getItem('verbum-cep')||''; }catch(e){}
+  drawCart(); if(!$('cart').open) $('cart').showModal(); if(units()&&$('cep').value.replace(/\D/g,'').length===8&&!window._fr) $('frForm').requestSubmit(); }
+$('cartBtn').onclick=openCart; $('cartClose').onclick=()=>$('cart').close();
+$('cart').addEventListener('click',e=>{if(e.target===$('cart'))$('cart').close();});
 $('cep').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;});
 
-function total(){ const q=+$('qty').value, b=$('buyBtn');
-  if(checkoutOn&&cur&&cur.status!=='em_breve'){ if(chosen){b.removeAttribute('aria-disabled');b.textContent='Continuar para o pagamento';}else{b.setAttribute('aria-disabled','true');b.textContent='Escolha o frete para continuar';} }
-  if(!chosen){$('tot').hidden=true;return;} $('totV').textContent=brl(cur.price*q+chosen.price); $('tot').hidden=false; }
+function total(){ const b=$('buyBtn'); if(!b)return;
+  if(checkoutOn){ b.textContent=chosen?'Continuar para o pagamento':'Escolha o frete para continuar'; chosen?b.removeAttribute('aria-disabled'):b.setAttribute('aria-disabled','true'); $('ckNote').textContent='Pagamento de peças e frete juntos pelo Mercado Pago.'; }
+  else { b.textContent='Enviar pedido pelo Instagram'; b.removeAttribute('aria-disabled'); $('ckNote').textContent='Copiamos a lista do pedido para você colar na conversa.'; }
+  if(!chosen){$('tot').hidden=true;return;} $('totV').textContent=brl(subtotal()+chosen.price); $('tot').hidden=false; }
 $('frList').addEventListener('change',e=>{ if(e.target.name==='fr'){ chosen=window._fr[+e.target.value]; total(); } });
-$('qty').addEventListener('change',()=>{ if($('frList').children.length) $('frForm').requestSubmit(); });
 $('frForm').addEventListener('submit',async e=>{
   e.preventDefault(); const cep=$('cep').value.replace(/\D/g,''), m=$('frMsg');
   $('frList').innerHTML=''; chosen=null; total();
+  if(!units()) return;
   if(cep.length!==8){ m.textContent='Digite um CEP com 8 números.'; m.hidden=false; return; }
   try{ localStorage.setItem('verbum-cep',cep); }catch(e){}
   m.textContent='Calculando…'; m.hidden=false; $('frBtn').disabled=true;
   try{
-    const r=await fetch(C.url+'/functions/v1/verbum-frete',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},body:JSON.stringify({cep,qty:+$('qty').value,product:cur.id})});
+    const r=await fetch(C.url+'/functions/v1/verbum-frete',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},body:JSON.stringify({cep,items:cart.map(i=>({product:i.id,qty:i.qty}))})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.options){ m.textContent=d.error||'Não foi possível calcular agora. Tente de novo em instantes.'; return; }
     window._fr=d.options;
@@ -342,12 +408,17 @@ $('frForm').addEventListener('submit',async e=>{
   finally{ $('frBtn').disabled=false; }
 });
 
-$('buyBtn').addEventListener('click',e=>{ if(!checkoutOn||cur.status==='em_breve')return; e.preventDefault(); if(!chosen)return;
-  const q=+$('qty').value; $('coSum').innerHTML=`${esc(cur.title)} × ${q}<b>${esc(brl(cur.price*q))}</b><br>Frete ${esc(chosen.name)}<b>${chosen.price===0?'Grátis':esc(brl(chosen.price))}</b><br><strong>Total</strong><b>${esc(brl(cur.price*q+chosen.price))}</b>`;
+$('buyBtn').addEventListener('click',async()=>{
+  if(!checkoutOn){ const txt='Olá! Quero fazer este pedido da Coleção Verbum:\n'+lines().map(l=>`${l.qty}× ${l.p.title} (${l.p.ref})`).join('\n')+`\nCEP: ${$('cep').value}`;
+    try{ await navigator.clipboard.writeText(txt); $('ckNote').textContent='Lista copiada! Cole na conversa do Instagram.'; }catch(e){ $('ckNote').textContent=txt; }
+    window.open('https://ig.me/m/'+encodeURIComponent(ig()),'_blank','noopener'); return; }
+  if(!chosen) return;
+  $('coSum').innerHTML=lines().map(l=>`<div><span>${esc(l.p.title)} × ${l.qty}</span><b>${esc(brl(l.p.price*l.qty))}</b></div>`).join('')+`<div><span>Frete ${esc(chosen.name)}</span><b>${chosen.price===0?'Grátis':esc(brl(chosen.price))}</b></div><div><strong>Total</strong><b>${esc(brl(subtotal()+chosen.price))}</b></div>`;
+  $('cart').classList.add('co-on'); $('cart').querySelector('.in').scrollTop=0;
   $('step1').hidden=true; $('frForm').hidden=true; $('tot').hidden=true; $('coForm').hidden=false; $('coErr').hidden=true;
   try{ const d=JSON.parse(localStorage.getItem('verbum-cliente')||'{}'); for(const k in d) if($(k)&&!$(k).value) $(k).value=d[k]; }catch(e){}
   viacep(); $('c_name').focus(); });
-$('coBack').onclick=()=>{ $('coForm').hidden=true; $('step1').hidden=false; $('frForm').hidden=false; total(); };
+$('coBack').onclick=()=>{ $('cart').classList.remove('co-on'); $('coForm').hidden=true; $('step1').hidden=false; $('frForm').hidden=false; total(); };
 async function viacep(){ const cep=$('cep').value.replace(/\D/g,''); if(cep.length!==8||$('c_street').value)return;
   try{ const d=await (await fetch('https://viacep.com.br/ws/'+cep+'/json/')).json(); if(d.erro)return;
     $('c_street').value=d.logradouro||''; $('c_district').value=d.bairro||''; $('c_city').value=d.localidade||''; $('c_uf').value=d.uf||''; if(d.logradouro)$('c_number').focus(); }catch(e){} }
@@ -359,17 +430,20 @@ $('coForm').addEventListener('submit',async e=>{ e.preventDefault(); const err=$
   const btn=$('coBtn'); btn.disabled=true; btn.textContent='Abrindo o Mercado Pago…'; err.hidden=true;
   try{
     const r=await fetch(C.url+'/functions/v1/verbum-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},
-      body:JSON.stringify({product:cur.id,qty:+$('qty').value,cep:$('cep').value,option_id:chosen.id,option_name:chosen.name,return_url:location.origin+location.pathname,
+      body:JSON.stringify({items:cart.map(i=>({product:i.id,qty:i.qty})),cep:$('cep').value,option_id:chosen.id,option_name:chosen.name,return_url:location.origin+location.pathname,
         customer:{name:v('c_name'),phone:v('c_phone'),email:v('c_email'),street:v('c_street'),number:v('c_number'),complement:v('c_comp'),district:v('c_district'),city:v('c_city'),uf:v('c_uf')}})});
     const d=await r.json().catch(()=>({}));
-    if(r.ok&&/^https:\/\/[\w.-]*mercadopago\.com(\.br)?\//.test(d.url||'')){ location.href=d.url; return; }
-    err.textContent=d.error||'Não foi possível abrir o pagamento. Tente de novo.'; err.hidden=false;
+    if(r.ok&&/^https:\/\/[\w.-]*mercadopago\.com(\.br)?\//.test(d.url||'')){ try{localStorage.setItem('verbum-pedido-aberto','1');}catch(e){} location.href=d.url; return; }
+    if(d.unavailable){ setQty(d.unavailable,0); $('coBack').click(); }
+    err.textContent=d.error||'Não foi possível abrir o pagamento. Tente de novo.'; err.hidden=false; if(d.unavailable){ $('ckNote').textContent=err.textContent; }
   }catch(x){ err.textContent='Sem conexão. Tente de novo.'; err.hidden=false; }
   btn.disabled=false; btn.textContent='Pagar com Mercado Pago'; });
+loadCart(); badge();
 { const u=new URLSearchParams(location.search), st=u.get('status');
   if(u.get('pedido')&&st){ const B=$('banner'), h='@'+(settings.instagram||'Cria.Mente3d');
     B.className='banner'+(st==='ok'?'':st==='pendente'?' p':' e');
     $('bannerT').textContent=st==='ok'?'Pagamento aprovado! Recebemos o seu pedido e vamos avisar pelo WhatsApp quando ele for enviado.':st==='pendente'?'Pedido recebido. Assim que o pagamento for confirmado, começamos a produção.':'O pagamento não foi concluído. Você pode tentar de novo ou falar com a gente no Instagram.';
+    if(st==='ok'||st==='pendente'){ cart=[]; saveCart(); }
     B.hidden=false; history.replaceState(null,'',location.pathname); $('bannerX').onclick=()=>B.hidden=true; } }
 async function load(){
   $('grid').innerHTML='<p class="empty">Carregando a coleção…</p>';
@@ -383,7 +457,7 @@ async function load(){
     const co=await sb.rpc('verbum_checkout_on'); checkoutOn=co.data===true;
   }
   if(!ok){ try{ const seed=await (await fetch('products_seed.json')).json(); products=seed.map(([id,ref,title,phrase],i)=>({id,ref,title,phrase,description:'',price:189.9,image:'img/'+id+'.jpg',status:'encomenda',sort:i})); }catch(e){ $('grid').innerHTML='<p class="empty">Não foi possível carregar a coleção.</p>'; return; } }
-  grid(); faq(); ig();
+  grid(); faq(); ig(); drawCart();
   const h=location.hash.slice(1); if(h&&products.some(p=>p.id===h)) openP(h);
 }
 load();

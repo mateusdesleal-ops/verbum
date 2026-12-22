@@ -288,7 +288,8 @@ async function loadOrders(){let q=sb.from('verbum_orders').select('*').order('cr
   O=data||[];const n=O.filter(o=>o.status==='pago').length;document.querySelector('[data-t=tO]').textContent=n?`Pedidos (${n})`:'Pedidos';
   $('olist').innerHTML=O.length?O.map(o=>`<div class="faqi" data-id="${esc(o.id)}">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(o.customer_name)}</b><span class="s">${esc(new Date(o.created_at).toLocaleString('pt-BR'))}</span></div>
-    <div>${esc(o.product_title)} × ${esc(o.qty)} · Frete ${esc(o.shipping_name)} (${esc(brl(o.shipping_price))}, ${esc(o.shipping_days||'')} dias úteis) · <b>Total ${esc(brl(o.total))}</b></div>
+    <div>${Array.isArray(o.items)&&o.items.length?o.items.map(i=>`${esc(i.qty)}× ${esc(i.title)} (${esc(i.ref)}) · ${esc(brl(i.price*i.qty))}`).join('<br>'):esc(o.product_title)+' × '+esc(o.qty)}</div>
+    <div>Frete ${esc(o.shipping_name)} (${esc(brl(o.shipping_price))}, ${esc(o.shipping_days||'')} dias úteis) · <b>Total ${esc(brl(o.total))}</b></div>
     <div class="hint">WhatsApp ${esc(o.customer_phone)}${o.customer_email?' · '+esc(o.customer_email):''}<br>${esc(o.address)} · CEP ${esc(o.cep)}${o.notes?'<br><b>'+esc(o.notes)+'</b>':''}</div>
     <div class="row"><div><label>Situação</label><select data-k="status">${OS.map(([v,l])=>`<option value="${v}"${v===o.status?' selected':''}>${l}</option>`).join('')}</select></div>
       <div><label>Código de rastreio</label><input data-k="tracking_code" value="${esc(o.tracking_code)}"></div>
