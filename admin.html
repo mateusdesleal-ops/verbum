@@ -224,6 +224,7 @@ function renderP(){
         <div><label>Ordem</label><input name="sort" type="number" value="${esc(p.sort)}"></div></div>
       <div><label>Link de pagamento (Mercado Pago, PagSeguro…)</label><input name="payment_url" type="url" placeholder="https://" value="${esc(p.payment_url)}"><p class="hint">Sem link, o botão vira “Pedir pelo Instagram”.</p></div>
       <div><label>Trocar foto</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      <div><label>Vídeo da cena (opcional, MP4 de 3 a 6 s, sem som, até 15 MB)</label><input name="clip" type="file" accept="video/mp4,video/webm"><p class="hint">${p.clip?'Vídeo cadastrado. <a href="'+esc(p.clip)+'" target="_blank" rel="noopener">Ver</a> · <label style="display:inline;font-weight:500"><input type="checkbox" name="clipoff" style="width:auto;min-height:auto"> remover</label>':'Toca quando o cliente passa o mouse ou abre a peça, e depois ela volta a ficar parada.'}</p></div>
       <div class="acts"><button class="btn" data-a="save">Salvar peça</button><button class="btn g" data-a="del">Excluir peça</button><span class="msg"></span></div>
     </div></details></div>`).join('');
 }
@@ -238,6 +239,13 @@ $('plist').addEventListener('click',async e=>{
   if(pay&&!/^https:\/\//i.test(pay)) return say(m,'O link precisa começar com https://');
   b.disabled=true;say(m,'Salvando…',true);
   const up={title:f('title').value.trim(),ref:f('ref').value.trim(),phrase:f('phrase').value.trim(),description:f('description').value.trim(),price,status:f('status').value,sort:parseInt(f('sort').value)||0,payment_url:pay||null};
+  const cf=f('clip').files[0];
+  if(cf){ if(cf.size>15*1024*1024){b.disabled=false;return say(m,'O vídeo passa de 15 MB.');}
+    const ext=cf.type==='video/webm'?'webm':'mp4', path=`clipes/${id}-${Date.now()}.${ext}`;
+    const {error}=await sb.storage.from(C.storage).upload(path,cf,{contentType:cf.type});
+    if(error){b.disabled=false;return say(m,'Erro ao enviar o vídeo: '+error.message);}
+    up.clip=sb.storage.from(C.storage).getPublicUrl(path).data.publicUrl; }
+  else if(f('clipoff')?.checked) up.clip=null;
   const file=f('photo').files[0];
   if(file){const blob=await shrink(file),path=`produtos/${id}-${Date.now()}.jpg`;
     const {error}=await sb.storage.from(C.storage).upload(path,blob,{contentType:'image/jpeg'});
